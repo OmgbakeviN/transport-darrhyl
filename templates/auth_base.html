@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}TicketChain{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="min-h-screen bg-slate-950 text-white">
+    <div class="relative min-h-screen overflow-hidden">
+      <div class="absolute -top-24 -left-24 h-96 w-96 rounded-full bg-blue-600/40 blur-3xl"></div>
+      <div class="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-red-600/40 blur-3xl"></div>
+      <div class="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-950 to-slate-900"></div>
+
+      <div class="relative mx-auto max-w-6xl px-4 py-8">
+        <a href="{% url 'home' %}" class="inline-flex items-center gap-3">
+          <div class="h-10 w-10 rounded-2xl bg-gradient-to-br from-blue-600 to-red-600 shadow-lg"></div>
+          <div>
+            <p class="font-bold leading-none">TicketChain</p>
+            <p class="text-xs text-white/60">Digital ticketing + ledger</p>
+          </div>
+        </a>
+      </div>
+
+      <main class="relative mx-auto max-w-6xl px-4 pb-12">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </body>
+</html>

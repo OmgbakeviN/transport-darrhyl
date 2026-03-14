@@ -1,0 +1,128 @@
+{% load roles %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}TicketChain{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-50 border-b border-slate-200/70 bg-white/75 backdrop-blur">
+      <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-4">
+        <!-- Brand -->
+        <a href="{% url 'home' %}" class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-2xl bg-gradient-to-br from-blue-600 to-red-600 shadow-sm"></div>
+          <div class="leading-tight">
+            <p class="font-extrabold tracking-tight">TicketChain</p>
+            <p class="text-xs text-slate-500">QR ticketing + ledger</p>
+          </div>
+        </a>
+
+        <!-- Nav -->
+        <nav class="hidden md:flex items-center gap-1">
+          {% if not user.is_authenticated %}
+            <a href="{% url 'routes_list' %}"
+              class="px-3 py-2 text-sm font-semibold rounded-xl hover:bg-slate-100">
+              Roads
+            </a>
+
+          {% elif user|has_group:"ADMIN" %}
+            <a href="{% url 'operator_dashboard' %}"
+              class="px-3 py-2 text-sm font-semibold rounded-xl hover:bg-slate-100">
+              Dashboard
+            </a>
+            <a href="{% url 'ledger_list' %}"
+              class="px-3 py-2 text-sm font-semibold rounded-xl hover:bg-slate-100">
+              Ledger
+            </a>
+
+          {% elif user|has_group:"CONTROLLER" %}
+            <a href="{% url 'validate_ticket' %}"
+              class="px-3 py-2 text-sm font-semibold rounded-xl hover:bg-slate-100">
+              To validate
+            </a>
+
+          {% else %}
+            <a href="{% url 'routes_list' %}"
+              class="px-3 py-2 text-sm font-semibold rounded-xl hover:bg-slate-100">
+              Roads
+            </a>
+            <a href="{% url 'my_tickets' %}"
+              class="px-3 py-2 text-sm font-semibold rounded-xl hover:bg-slate-100">
+              My tickets
+            </a>
+          {% endif %}
+        </nav>
+
+        <!-- Right actions -->
+        <div class="flex items-center gap-2">
+          {% if user.is_authenticated %}
+            <!-- User pill -->
+            <div class="hidden sm:flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2">
+              <div class="h-7 w-7 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xs font-bold">
+                {{ user.username|slice:":1"|upper }}
+              </div>
+              <div class="leading-tight">
+                <p class="text-sm font-semibold">{{ user.username }}</p>
+                <p class="text-[11px] text-slate-500">
+                  {% if user|has_group:"ADMIN" %}Admin{% elif user|has_group:"CONTROLLER" %}Controller{% else %}Passenger{% endif %}
+                </p>
+              </div>
+            </div>
+
+            <!-- Logout (POST) -->
+            <form method="post" action="{% url 'logout' %}" class="inline">
+              {% csrf_token %}
+              <button type="submit"
+                      class="rounded-2xl px-4 py-2 text-sm font-semibold border border-slate-200 bg-white hover:bg-slate-50">
+                Logout
+              </button>
+            </form>
+          {% else %}
+            <a href="{% url 'login' %}"
+               class="rounded-2xl px-4 py-2 text-sm font-semibold border border-slate-200 bg-white hover:bg-slate-50">
+              Login
+            </a>
+            <a href="{% url 'register' %}"
+               class="rounded-2xl px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-red-600 hover:opacity-95">
+              Register
+            </a>
+          {% endif %}
+
+          <!-- Mobile quick actions -->
+          <a href="{% url 'routes_list' %}"
+             class="md:hidden rounded-2xl px-3 py-2 text-sm font-semibold border border-slate-200 bg-white hover:bg-slate-50">
+            Routes
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE -->
+    <main class="mx-auto max-w-6xl px-4 py-10">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-16 border-t border-slate-200 bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-center gap-3">
+            <div class="h-9 w-9 rounded-2xl bg-gradient-to-br from-blue-600 to-red-600"></div>
+            <div>
+              <p class="text-sm font-semibold">TicketChain</p>
+              <p class="text-xs text-slate-500">Prototype portfolio — Django + Tailwind CDN</p>
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-500">
+            © {% now "Y" %} • Anti-fraude • QR • Ledger
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

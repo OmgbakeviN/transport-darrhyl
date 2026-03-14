@@ -1,0 +1,145 @@
+{% extends "auth_base.html" %}
+{% block title %}Inscription | TicketChain{% endblock %}
+
+{% block content %}
+  <div class="grid gap-8 lg:grid-cols-2 lg:items-center">
+    <!-- Left / Hero -->
+    <section class="rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur">
+      <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/80">
+        <span class="h-2 w-2 rounded-full bg-red-500"></span>
+        Quick creation • 1 minute
+      </div>
+
+      <h1 class="mt-5 text-3xl font-extrabold tracking-tight">
+        Create your account and start using TicketChain
+      </h1>
+      <p class="mt-3 text-sm text-white/70">
+        You will be able to buy tickets, keep them, and present a QR Code.
+      </p>
+
+      <div class="mt-6 grid gap-3">
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+          <p class="text-sm font-semibold">Passenger Role</p>
+          <p class="mt-1 text-xs text-white/70">Automatically assigned upon registration.</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+          <p class="text-sm font-semibold">Security</p>
+          <p class="mt-1 text-xs text-white/70">Controller/operator access is restricted to groups.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right / Form -->
+    <section class="rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur">
+      <h2 class="text-2xl font-bold">Registration</h2>
+      <p class="mt-1 text-sm text-white/70">Create your account in seconds.</p>
+
+      {% if form.errors %}
+        <div class="mt-4 rounded-2xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">
+          Checks the fields (unique username, identical passwords, etc.).
+        </div>
+      {% endif %}
+
+      <form method="post" class="mt-6 space-y-4">
+        {% csrf_token %}
+
+        <div>
+          <label class="text-sm font-medium text-white/80">Username</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/50">
+              <!-- user-plus icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21a6 6 0 0 0-12 0"></path>
+                <circle cx="10" cy="8" r="4"></circle>
+                <path d="M19 8v6"></path>
+                <path d="M22 11h-6"></path>
+              </svg>
+            </span>
+            <input
+              name="username"
+              value="{{ form.username.value|default_if_none:'' }}"
+              class="w-full rounded-2xl border border-white/10 bg-slate-950/40 px-11 py-3 text-sm text-white placeholder:text-white/40 outline-none focus:border-blue-500/60 focus:ring-4 focus:ring-blue-500/10"
+              placeholder="ex: joseph"
+              autocomplete="username"
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-white/80">Email (optional)</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/50">
+              <!-- mail icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16v16H4z"></path>
+                <path d="m22 6-10 7L2 6"></path>
+              </svg>
+            </span>
+            <input
+              name="email"
+              type="email"
+              value="{{ form.email.value|default_if_none:'' }}"
+              class="w-full rounded-2xl border border-white/10 bg-slate-950/40 px-11 py-3 text-sm text-white placeholder:text-white/40 outline-none focus:border-blue-500/60 focus:ring-4 focus:ring-blue-500/10"
+              placeholder="ex: joseph@email.com"
+              autocomplete="email"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-white/80">Password</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/50">
+              <!-- lock icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <input
+              name="password1"
+              type="password"
+              class="w-full rounded-2xl border border-white/10 bg-slate-950/40 px-11 py-3 text-sm text-white placeholder:text-white/40 outline-none focus:border-blue-500/60 focus:ring-4 focus:ring-blue-500/10"
+              placeholder="••••••••"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-white/80">Confirm password</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/50">
+              <!-- shield-check icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </span>
+            <input
+              name="password2"
+              type="password"
+              class="w-full rounded-2xl border border-white/10 bg-slate-950/40 px-11 py-3 text-sm text-white placeholder:text-white/40 outline-none focus:border-blue-500/60 focus:ring-4 focus:ring-blue-500/10"
+              placeholder="••••••••"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+        </div>
+
+        <button class="w-full rounded-2xl bg-gradient-to-r from-blue-600 to-red-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-red-600/10 hover:opacity-95 active:opacity-90">
+          Create my account
+        </button>
+
+        <p class="text-sm text-white/70">
+          Already have an account?
+          <a class="text-white underline underline-offset-4 hover:opacity-90" href="{% url 'login' %}">
+            Connexion
+          </a>
+        </p>
+      </form>
+    </section>
+  </div>
+{% endblock %}

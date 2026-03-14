@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Vérification Ledger | TicketChain{% endblock %}
+
+{% block content %}
+  <section class="rounded-3xl border border-slate-200 bg-white p-6 md:p-8 relative overflow-hidden max-w-5xl">
+    <div class="pointer-events-none absolute -top-16 -left-16 h-64 w-64 rounded-full bg-blue-600/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-16 -right-16 h-64 w-64 rounded-full bg-red-600/10 blur-3xl"></div>
+
+    <div class="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-700">
+          <span class="h-2 w-2 rounded-full bg-red-600"></span>
+          Ledger / Integrity Check
+        </div>
+
+        <h1 class="mt-3 text-2xl md:text-3xl font-extrabold tracking-tight">
+          Integrity check
+        </h1>
+        <p class="mt-2 text-sm text-slate-600">
+          Control of the hash chain (previous_hash) + recalculation of hashes to detect any alteration.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <a href="{% url 'ledger_list' %}"
+           class="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">
+          <!-- list -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 6h13"></path>
+            <path d="M8 12h13"></path>
+            <path d="M8 18h13"></path>
+            <path d="M3 6h.01"></path>
+            <path d="M3 12h.01"></path>
+            <path d="M3 18h.01"></path>
+          </svg>
+          Explore ledger
+        </a>
+
+        <a href="{% url 'operator_dashboard' %}"
+           class="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+          Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Result banner -->
+    <div class="mt-6 rounded-3xl border p-6 flex items-start justify-between gap-4
+      {% if result.ok %}
+        border-emerald-200 bg-emerald-50
+      {% else %}
+        border-red-200 bg-red-50
+      {% endif %}">
+      <div>
+        {% if result.ok %}
+          <p class="text-sm font-semibold text-emerald-900">Ledger OK</p>
+          <p class="mt-1 text-sm text-emerald-800">{{ result.count }} bloc(s) vérifiés sans erreur.</p>
+        {% else %}
+          <p class="text-sm font-semibold text-red-900">Ledger KO</p>
+          <p class="mt-1 text-sm text-red-800">{{ result.issues|length }} problème(s) détecté(s).</p>
+        {% endif %}
+
+        <p class="mt-3 text-xs text-slate-600">
+         A “KO” means that data has been modified or the chain is inconsistent (evidence compromised).
+        </p>
+      </div>
+
+      <div class="h-12 w-12 rounded-2xl flex items-center justify-center
+        {% if result.ok %}bg-emerald-600/10 text-emerald-700{% else %}bg-red-600/10 text-red-700{% endif %}">
+        {% if result.ok %}
+          <!-- check -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m20 6-11 11-5-5"></path>
+          </svg>
+        {% else %}
+          <!-- alert -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if not result.ok %}
+      <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 overflow-x-auto">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Détails des anomalies</h2>
+          <span class="text-xs text-slate-500">Comparaison stored vs expected</span>
+        </div>
+
+        <table class="mt-4 min-w-full text-sm">
+          <thead class="text-left text-slate-500">
+            <tr class="border-b">
+              <th class="py-2 pr-4">#</th>
+              <th class="py-2 pr-4">Prev OK</th>
+              <th class="py-2 pr-4">Hash OK</th>
+              <th class="py-2 pr-4">Stored hash</th>
+              <th class="py-2 pr-4">Expected hash</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for i in result.issues %}
+              <tr class="border-b last:border-b-0">
+                <td class="py-2 pr-4 font-semibold">{{ i.height }}</td>
+                <td class="py-2 pr-4">
+                  {% if i.ok_prev %}
+                    <span class="inline-flex rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800">True</span>
+                  {% else %}
+                    <span class="inline-flex rounded-full bg-red-100 px-2 py-1 text-xs font-semibold text-red-800">False</span>
+                  {% endif %}
+                </td>
+                <td class="py-2 pr-4">
+                  {% if i.ok_hash %}
+                    <span class="inline-flex rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800">True</span>
+                  {% else %}
+                    <span class="inline-flex rounded-full bg-red-100 px-2 py-1 text-xs font-semibold text-red-800">False</span>
+                  {% endif %}
+                </td>
+                <td class="py-2 pr-4 font-mono text-xs">{{ i.stored_hash|slice:":24" }}…</td>
+                <td class="py-2 pr-4 font-mono text-xs">{{ i.expected_hash|slice:":24" }}…</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="{% url 'ledger_verify' %}"
+         class="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-red-600 px-6 py-3 text-sm font-semibold text-white hover:opacity-95">
+        <!-- refresh -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12a9 9 0 1 1-3-6.7"></path>
+          <path d="M21 3v7h-7"></path>
+        </svg>
+        Restart the check
+      </a>
+
+      <a href="{% url 'ledger_list' %}"
+         class="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold hover:bg-slate-50">
+        Return to ledger
+      </a>
+
+      <a href="{% url 'operator_dashboard' %}"
+         class="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold hover:bg-slate-50">
+        Return to dashboard
+      </a>
+    </div>
+  </section>
+{% endblock %}
